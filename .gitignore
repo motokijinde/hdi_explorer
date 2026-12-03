@@ -1,0 +1,12 @@
+# Claude Code
+.claude/
+
+# macOS
+.DS_Store
+
+# Swift Package Manager のビルド成果物
+.build/
+.swiftpm/
+
+# build.sh が作るアプリと配布用 zip
+build/
