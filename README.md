@@ -1,97 +1,103 @@
+English | [日本語](README.ja.md)
+
 # HDI Explorer
 
-NEC の PC-9800 シリーズ（PC-9801・PC-9821 など）で使われていたディスクイメージの中身を、Mac の Finder のように見たり出し入れしたりできるアプリです。
-エミュレーター（Neko Project II など）を起動しなくても、ファイルの追加・取り出し・削除ができます。
+An app for browsing disk images from NEC's PC-9800 series (PC-9801, PC-9821, etc.) like the Mac Finder, and for copying files in and out of them.
+You can add, extract, and delete files without starting an emulator (such as Neko Project II).
 
-- ハードディスクとフロッピーのイメージに対応しています
-- ドラッグ＆ドロップでファイルを出し入れできます
-- np2 の「新しいディスク」で作ったばかりの空のイメージも、その場でフォーマットして使えます
+- Supports hard disk and floppy disk images
+- Copy files in and out with drag and drop
+- Even a blank image just created with np2's "NewDisk" can be formatted on the spot
+- The app is shown in English or Japanese, following your Mac's language setting
 
-![Finder からファイルをドラッグ＆ドロップしてディスクイメージに追加する様子](docs/images/hdi_drag.gif)
+![Dragging files from the Finder into a disk image](docs/images/hdi_drag.gif)
 
-| 項目 | 内容 |
+> [!NOTE]
+> This English README was translated from the [Japanese README](README.ja.md) with the help of AI. If anything is unclear or wrong, please let us know in Issues.
+
+| Item | Details |
 |---|---|
-| バージョン | 0.2 |
-| ライセンス | [MIT License](LICENSE) |
-| 対応 OS | macOS 14（Sonoma）以降 |
-| 対応 CPU | Apple シリコン（M1 以降）、Intel |
+| Version | 0.3 |
+| License | [MIT License](LICENSE) |
+| Supported OS | macOS 14 (Sonoma) or later |
+| Supported CPU | Apple Silicon (M1 or later), Intel |
 
-## 目次
+## Contents
 
-- [動作環境](#動作環境)
-- [対応しているディスクイメージ](#対応しているディスクイメージ)
-- [ダウンロードとインストール](#ダウンロードとインストール)
-- [ソースからビルドする](#ソースからビルドする)
-- [使い方](#使い方)
-  - [ディスクイメージを開く](#ディスクイメージを開く)
-  - [画面の見方](#画面の見方)
-  - [フォルダの移動](#フォルダの移動)
-  - [区画（パーティション）の切り替え](#区画パーティションの切り替え)
-  - [ファイルを追加する](#ファイルを追加する)
-  - [ファイルを取り出す（書き出す）](#ファイルを取り出す書き出す)
-  - [ディスクイメージ同士でコピーする](#ディスクイメージ同士でコピーする)
-  - [新しいフォルダを作る](#新しいフォルダを作る)
-  - [削除する](#削除する)
-  - [属性を変える](#属性を変える)
-  - [未フォーマットのディスクをフォーマットする](#未フォーマットのディスクをフォーマットする)
-- [ファイル名のルール](#ファイル名のルール)
-- [注意事項](#注意事項)
-- [困ったときは](#困ったときは)
-- [開発者向け情報](#開発者向け情報)
-- [更新履歴](#更新履歴)
-- [ライセンス](#ライセンス)
+- [Requirements](#requirements)
+- [Supported disk images](#supported-disk-images)
+- [Download and install](#download-and-install)
+- [Building from source](#building-from-source)
+- [Usage](#usage)
+  - [Opening a disk image](#opening-a-disk-image)
+  - [The window](#the-window)
+  - [Moving between folders](#moving-between-folders)
+  - [Switching partitions](#switching-partitions)
+  - [Adding files](#adding-files)
+  - [Extracting (exporting) files](#extracting-exporting-files)
+  - [Copying between disk images](#copying-between-disk-images)
+  - [Creating a new folder](#creating-a-new-folder)
+  - [Deleting](#deleting)
+  - [Changing attributes](#changing-attributes)
+  - [Formatting an unformatted disk](#formatting-an-unformatted-disk)
+- [File name rules](#file-name-rules)
+- [Cautions](#cautions)
+- [Troubleshooting](#troubleshooting)
+- [For developers](#for-developers)
+- [Release notes](#release-notes)
+- [License](#license)
 
-## 動作環境
+## Requirements
 
-- macOS 14（Sonoma）以降
-- Apple シリコン（M1 以降）と Intel の Mac の両方で動くユニバーサルアプリです
-- 動作は Apple シリコンの Mac で確認しています。Intel の Mac では確認していません
-- ソースからビルドするには Swift 5.9 以降（Xcode またはコマンドラインツール）が必要です
+- macOS 14 (Sonoma) or later
+- A universal app that runs on both Apple Silicon (M1 or later) and Intel Macs
+- Tested on Apple Silicon Macs. Not tested on Intel Macs
+- Building from source requires Swift 5.9 or later (Xcode or the Command Line Tools)
 
-## 対応しているディスクイメージ
+## Supported disk images
 
-| 種類 | 拡張子 | 内容 |
+| Type | Extensions | Details |
 |---|---|---|
-| HDI | `.hdi` | ハードディスク（Anex86 形式。np2 の SASI／IDE 用） |
-| NHD | `.nhd` | ハードディスク（T98-Next 形式） |
-| D88 | `.d88` `.d98` `.88d` `.98d` | フロッピーディスク |
-| HDM | `.hdm` | フロッピーディスク（2HD のベタイメージ） |
-| FDI | `.fdi` | フロッピーディスク（Anex86 形式） |
+| HDI | `.hdi` | Hard disk (Anex86 format; used for SASI/IDE in np2) |
+| NHD | `.nhd` | Hard disk (T98-Next format) |
+| D88 | `.d88` `.d98` `.88d` `.98d` | Floppy disk |
+| HDM | `.hdm` | Floppy disk (raw 2HD image) |
+| FDI | `.fdi` | Floppy disk (Anex86 format) |
 
-読み書きできるのは、MS-DOS でフォーマットされた FAT12／FAT16 のディスクです。
+It can read and write disks formatted by MS-DOS with FAT12/FAT16.
 
-- ハードディスクは、セクタサイズが 256 バイト（SASI）と 512 バイトの両方に対応しています
-- ハードディスクに MS-DOS の区画が複数ある場合は、切り替えて開けます
-- FAT32 のディスクや、MS-DOS 以外のディスク（ゲーム独自の形式など）は開けません
+- Hard disks with both 256-byte (SASI) and 512-byte sectors are supported
+- If a hard disk has more than one MS-DOS partition, you can switch between them
+- FAT32 disks and non-MS-DOS disks (such as game-specific formats) cannot be opened
 
-## ダウンロードとインストール
+## Download and install
 
-1. GitHub の [Releases](../../releases) から、最新版の `HDIExplorer-<バージョン>.zip` をダウンロードします
-2. zip を開くと `HDIExplorer.app` が出てくるので、`アプリケーション` フォルダに移します
-3. `HDIExplorer.app` をダブルクリックして起動します
+1. Download the latest `HDIExplorer-<version>.zip` from [Releases](../../releases) on GitHub
+2. Open the zip to get `HDIExplorer.app`, and move it to the `Applications` folder
+3. Double-click `HDIExplorer.app` to start it
 
-### 初めて起動するとき
+### First launch
 
-配布しているアプリは Apple の公証（ノータリゼーション）を受けていないため、初めて開くときに macOS が「開けません」という警告を出します。
-次の手順で、一度だけ起動を許可してください。
+The released app is not notarized by Apple, so macOS shows a warning that it cannot be opened the first time.
+Follow these steps once to allow it.
 
-**macOS 15（Sequoia）以降**
+**macOS 15 (Sequoia) or later**
 
-1. `HDIExplorer.app` をダブルクリックし、警告が出たら「完了」を押して閉じます
-2. 「システム設定」→「プライバシーとセキュリティ」を開きます
-3. 下のほうにある「"HDIExplorer.app" は Mac を保護するためにブロックされました」の横の「このまま開く」を押します
-4. もう一度出る確認で「このまま開く」を押し、Mac のパスワードを入れます
+1. Double-click `HDIExplorer.app`, and when the warning appears, click "Done" to close it
+2. Open "System Settings" → "Privacy & Security"
+3. Near the bottom, next to ""HDIExplorer.app" was blocked to protect your Mac", click "Open Anyway"
+4. In the confirmation that appears, click "Open Anyway" again and enter your Mac password
 
-**macOS 14（Sonoma）**
+**macOS 14 (Sonoma)**
 
-1. Finder で `HDIExplorer.app` を右クリック（または control キーを押しながらクリック）し、「開く」を選びます
-2. 出てきた確認で「開く」を押します
+1. In the Finder, right-click `HDIExplorer.app` (or click it while holding the Control key) and choose "Open"
+2. In the confirmation that appears, click "Open"
 
-一度許可すれば、次からは普通にダブルクリックで起動できます。
+After that, you can launch it with a normal double-click.
 
-## ソースからビルドする
+## Building from source
 
-ターミナルで `HDIExplorer` フォルダに移動し、`build.sh` を実行します。
+In Terminal, go to the `HDIExplorer` folder and run `build.sh`.
 
 ```bash
 cd HDIExplorer
@@ -101,244 +107,253 @@ cd HDIExplorer
 ./build.sh
 ```
 
-ビルドが終わると `build/HDIExplorer.app` ができます。
-そのまま起動できますが、`アプリケーション` フォルダにコピーしておくと便利です。
+When the build finishes, you get `build/HDIExplorer.app`.
+You can run it as is, but copying it to the `Applications` folder is handy.
 
-`build.sh` は次の処理をまとめて行います。
+`build.sh` does the following:
 
-1. Apple シリコン用と Intel 用のリリース版をそれぞれビルドし、1 つのユニバーサルバイナリにまとめる
-2. アプリのアイコンと `Info.plist` を入れて `.app` にまとめる
-3. 自分の Mac で起動できるように署名する（アドホック署名）
+1. Builds release versions for Apple Silicon and Intel, and combines them into one universal binary
+2. Adds the app icon, `Info.plist`, and the Japanese and English language files (`Localization`), and packages everything as a `.app`
+3. Signs it so it can run on your own Mac (ad-hoc signing)
 
-配布用の zip を作るときは、Finder の情報を崩さないように `ditto` を使ってください。
+When making a zip for distribution, use `ditto` so the Finder information is kept.
 
 ```bash
-ditto -c -k --keepParent build/HDIExplorer.app build/HDIExplorer-0.2.zip
+ditto -c -k --keepParent build/HDIExplorer.app build/HDIExplorer-0.3.zip
 ```
 
-アプリを起動したままビルドし直しても問題ありません。新しいバージョンは、アプリを起動し直すと使えます。
+You can rebuild while the app is running. The new version is used after you restart the app.
 
-## 使い方
+## Usage
 
-### ディスクイメージを開く
+### Opening a disk image
 
-次のどの方法でも開けます。
+You can open one in any of these ways:
 
-- アプリを起動すると「開く」パネルが出るので、ディスクイメージを選ぶ
-- メニューの「ファイル」→「開く…」（⌘O）
-- ツールバーの「開く」ボタン
-- Finder でディスクイメージを HDI Explorer のアイコンにドラッグする
-- Finder でディスクイメージを右クリックし、「このアプリケーションで開く」から HDI Explorer を選ぶ
+- When the app starts, an Open panel appears; choose a disk image
+- "File" → "Open…" in the menu (⌘O)
+- The "Open" button in the toolbar
+- In the Finder, drag a disk image onto the HDI Explorer icon
+- In the Finder, right-click a disk image and choose HDI Explorer from "Open With"
 
-ディスクイメージ 1 つにつき 1 つのウインドウが開きます。複数のイメージを同時に開くこともできます。
-最近開いたイメージは「ファイル」→「最近使った項目を開く」から開き直せます。
+Each disk image opens in its own window. You can open several images at the same time.
+Recently opened images can be opened again from "File" → "Open Recent".
 
-### 画面の見方
+### The window
 
-![HDI Explorer のウインドウ](docs/images/hdi_window.png)
+![The HDI Explorer window](docs/images/hdi_window.png)
 
-ウインドウの上部には、次の情報が出ます。
+The top of the window shows:
 
-- **左側**：いま見ている場所（例：`A:\GAMES\SAVE`）
-- **タグのアイコン**：ボリュームラベル（設定されている場合のみ）
-- **右側**：空き容量
+- **Left**: the current location (for example, `A:\GAMES\SAVE`)
+- **Tag icon**: the volume label (only if one is set)
+- **Right**: free space
 
-ファイル一覧の列は次のとおりです。
+The columns of the file list are:
 
-| 列 | 内容 |
+| Column | Details |
 |---|---|
-| 名前 | ファイル名。フォルダにはフォルダのアイコンが付きます |
-| 属性 | `R`（読み取り専用）・`H`（隠し）・`S`（システム）・`A`（アーカイブ）の順に並べた属性。付いていない属性は `-` で表示します（例：`R-S-`） |
-| サイズ | ファイルの大きさ（バイト） |
-| 更新日時 | ファイルの更新日時 |
+| Name | The file name. Folders have a folder icon |
+| Attributes | Attributes in the order `R` (read-only), `H` (hidden), `S` (system), `A` (archive). Attributes that are not set are shown as `-` (for example, `R-S-`) |
+| Size | File size (bytes) |
+| Modified | Date and time the file was last modified |
 
-隠しファイルやシステムファイル（`IO.SYS`、`MSDOS.SYS` など）は、薄い色で表示されます。
-一覧はフォルダが先、そのあとにファイルが名前順で並びます。
+Hidden and system files (`IO.SYS`, `MSDOS.SYS`, etc.) are shown in a lighter color.
+Folders come first in the list, followed by files sorted by name.
 
-### フォルダの移動
+### Moving between folders
 
-- フォルダを**ダブルクリック**すると、その中に入ります
-- ツールバーの**「上へ」**ボタンで、ひとつ上のフォルダに戻ります（いちばん上では押せません）
+- **Double-click** a folder to go into it
+- Use the **"Up"** button in the toolbar to go back to the parent folder (disabled at the top level)
 
-### 区画（パーティション）の切り替え
+### Switching partitions
 
-ハードディスクに MS-DOS の区画が 2 つ以上ある場合は、ツールバーに「区画」のメニューが出ます。
-ここで区画を選ぶと、その区画の中身に切り替わります。開いた直後は、1 つ目の区画が表示されます。
+If a hard disk has two or more MS-DOS partitions, a "Partition" menu appears in the toolbar.
+Choose a partition there to switch to its contents. Right after opening, the first partition is shown.
 
-### ファイルを追加する
+### Adding files
 
-Mac のファイルやフォルダを、ディスクイメージの**いま見ているフォルダ**に追加します。
+Adds files and folders from the Mac to **the folder you are currently viewing** in the disk image.
 
-- Finder からファイルやフォルダを、ウインドウにドラッグ＆ドロップする
-- ツールバーの「追加」ボタンを押して、ファイルやフォルダを選ぶ（複数選べます）
-- ファイル一覧の何もないところを右クリックして「追加…」を選ぶ
+- Drag and drop files or folders from the Finder onto the window
+- Click the "Add" button in the toolbar and choose files or folders (you can choose more than one)
+- Right-click an empty area of the file list and choose "Add…"
 
-フォルダを追加すると、中のファイルやフォルダもまとめて追加されます。
+When you add a folder, the files and folders inside it are added too.
 
-- Mac の隠しファイル（`.DS_Store` など、名前が `.` で始まるもの）は追加しません
-- 更新日時は、Mac のファイルの更新日時がそのまま使われます
-- フォルダの中のどれか 1 つでも追加に失敗した場合、そのフォルダの追加はまるごと取り消されます（中途半端な状態にはなりません）
+- Mac hidden files (names starting with `.`, such as `.DS_Store`) are not added
+- The modification date and time of the Mac file is used as is
+- If adding even one item inside a folder fails, adding that whole folder is canceled (it is never left half-added)
 
-#### 同じ名前のものが既にあるとき
+#### When an item with the same name already exists
 
-| 状況 | 動き |
+| Situation | What happens |
 |---|---|
-| 同じ名前のファイルがある | 上書きするか確認します |
-| 上書きしようとしたファイルが読み取り専用・システム | 「本当に上書きしますか？」と、もう一度注意を出します |
-| 同じ名前のフォルダがある（フォルダを追加したとき） | 中身を追加するか確認します。中の同じ名前のファイルは上書きしますが、読み取り専用・システムのファイルは上書きせず、あとで一覧で知らせます |
-| ファイルとフォルダで名前がぶつかる | 追加できないので、エラーを表示します |
+| A file with the same name exists | Asks whether to overwrite it |
+| The file to be overwritten is read-only or a system file | Shows an extra warning asking "Do you really want to overwrite it?" |
+| A folder with the same name exists (when adding a folder) | Asks whether to add the contents into it. Files with the same name inside are overwritten, but read-only and system files are not; they are listed afterward |
+| A file and a folder have the same name | Cannot be added, so an error is shown |
 
-### ファイルを取り出す（書き出す）
+### Extracting (exporting) files
 
-ディスクイメージの中のファイルやフォルダを、Mac に取り出します。
+Copies files and folders from the disk image to the Mac.
 
-- ファイルやフォルダを選んで、Finder やデスクトップにドラッグ＆ドロップする
-- 選んでからツールバーの「書き出す」ボタンを押し、書き出し先のフォルダを選ぶ
-- 選んでから右クリックして「書き出す…」を選ぶ
+- Select files or folders and drag and drop them onto the Finder or the desktop
+- Select them, click the "Export" button in the toolbar, and choose a destination folder
+- Select them, right-click, and choose "Export…"
 
-フォルダを書き出すと、中身もまとめて書き出されます。
+When you export a folder, its contents are exported too.
 
-- 更新日時は、ディスクイメージの中の日時がそのまま使われます
-- MS-DOS の属性（読み取り専用・隠しなど）は、書き出したファイルにこっそり記録されます。そのファイルをまた HDI Explorer で追加すると、属性も元どおりに戻ります
-- 「書き出す」ボタンを使った場合、書き出し先に同じ名前のものがあるときは、上書きせずに飛ばします（あとでまとめて知らせます）
+- The date and time stored in the disk image are used as is
+- MS-DOS attributes (read-only, hidden, etc.) are quietly recorded on the exported files. If you add those files with HDI Explorer again, the attributes are restored
+- When you use the "Export" button and an item with the same name already exists at the destination, it is skipped instead of overwritten (you are told about it afterward)
 
-### ディスクイメージ同士でコピーする
+### Copying between disk images
 
-2 つのディスクイメージを開いて、片方のウインドウからもう片方のウインドウへファイルをドラッグすると、そのままコピーできます。
-フロッピーからハードディスクへ、ゲームのファイルを移すときなどに便利です。
+Open two disk images and drag files from one window to the other to copy them directly.
+This is handy, for example, for moving game files from a floppy to a hard disk.
 
-### 新しいフォルダを作る
+### Creating a new folder
 
-- ツールバーの「新規フォルダ」ボタンを押す
-- ファイル一覧の何もないところを右クリックして「新規フォルダ…」を選ぶ
+- Click the "New Folder" button in the toolbar
+- Right-click an empty area of the file list and choose "New Folder…"
 
-名前を入れて「作成」を押すと、いま見ているフォルダの中に作られます。
-名前は [ファイル名のルール](#ファイル名のルール) に従ってください。
+Enter a name and click "Create" to create it inside the current folder.
+The name must follow the [file name rules](#file-name-rules).
 
-### 削除する
+### Deleting
 
-ファイルやフォルダを選んで、ツールバーの「削除」ボタンを押すか、右クリックして「削除…」を選びます。
-削除する前に、消える項目の一覧を表示して確認します。
+Select files or folders and click the "Delete" button in the toolbar, or right-click and choose "Delete…".
+Before deleting, a list of the items to be deleted is shown for confirmation.
 
-- フォルダを削除すると、中身もまとめて削除されます
-- 消そうとしたものの中に読み取り専用・システムのファイルがあると、そのファイルの一覧と注意を出します。`IO.SYS` や `MSDOS.SYS` などを消すと、MS-DOS が起動できなくなるおそれがあります
-- **削除は元に戻せません。** Mac のゴミ箱には入りません
+- Deleting a folder also deletes its contents
+- If the items include read-only or system files, a list of those files and a warning are shown. Deleting `IO.SYS`, `MSDOS.SYS`, etc. may make MS-DOS unable to boot
+- **Deleting cannot be undone.** Items do not go to the Mac Trash
 
-### 属性を変える
+### Changing attributes
 
-ファイルやフォルダを選んで右クリックし、「属性…」を選びます。MS-DOS の `ATTRIB` コマンドと同じように、次の 4 つを変えられます。
+Select files or folders, right-click, and choose "Attributes…". Like the MS-DOS `ATTRIB` command, you can change these four:
 
-- 読み取り専用（R）
-- 隠しファイル（H）
-- システム（S）
-- アーカイブ（A）
+- Read-only (R)
+- Hidden (H)
+- System (S)
+- Archive (A)
 
-複数の項目を選んでまとめて変えることもできます。
-項目によって値がばらばらな属性は「－」（中間の状態）で表示されます。そのままにしておくと、その属性は項目ごとに今の値のまま変わりません。
+You can also select several items and change them at once.
+An attribute whose value differs between items is shown as "－" (mixed). If you leave it as is, that attribute keeps its current value on each item.
 
-### 未フォーマットのディスクをフォーマットする
+### Formatting an unformatted disk
 
-np2 の「新しいディスク」で作ったままのディスクイメージを開くと、「フォーマットしますか？」と聞いてきます。
-「フォーマット」を押すと、MS-DOS のデータ用ディスクとしてフォーマットしてから開きます。
+When you open a disk image just created with np2's "NewDisk", the app asks whether to format it.
+Click "Format" to format it as an MS-DOS data disk and open it.
 
-| 種類 | フォーマットの内容 |
+| Type | How it is formatted |
 |---|---|
-| D88 のフロッピー | 2DD（640KB）、2HD（1.25MB）、1.44MB。np2 で作ったときの種類に合わせます。ディスク名と書き込み禁止の設定はそのまま残します |
-| ハードディスク（HDI・NHD） | ディスク全体を 1 つの MS-DOS 区画にします。本物の MS-DOS の FORMAT と同じ決め方で FAT12／FAT16 を選びます |
+| D88 floppy | 2DD (640KB), 2HD (1.25MB), or 1.44MB, matching the type chosen when it was created in np2. The disk name and write-protect setting are kept |
+| Hard disk (HDI, NHD) | The whole disk becomes one MS-DOS partition. FAT12 or FAT16 is chosen the same way the real MS-DOS FORMAT does |
 
-- フォーマットしたディスクは**データ用**です。このディスクから MS-DOS を起動することはできません。起動ディスクにしたいときは、エミュレーターの中で `FORMAT /S` を使ってください
-- 64MB を超えるハードディスクは、MS-DOS 5.0 以降でないと読めません。フォーマットするときにも注意を表示します
-- 64MB 以下のハードディスクと、256 バイトセクタ（SASI）のハードディスクは、MS-DOS 3.3 でも読めるようにフォーマットします
-- 「キャンセル」を押すと、何も変えずに開くのをやめます
-- HDM・FDI や、np2 以外で作った未フォーマットのイメージはフォーマットできません。エミュレーターの中で FORMAT してから開いてください
+- The formatted disk is a **data disk**. You cannot boot MS-DOS from it. To make a boot disk, use `FORMAT /S` inside the emulator
+- Hard disks larger than 64MB can only be read by MS-DOS 5.0 or later. A warning is also shown when formatting
+- Hard disks of 64MB or less, and hard disks with 256-byte sectors (SASI), are formatted so that MS-DOS 3.3 can also read them
+- Click "Cancel" to stop opening without changing anything
+- HDM, FDI, and unformatted images not created with np2 cannot be formatted. Format them inside the emulator before opening them
 
-## ファイル名のルール
+## File name rules
 
-ディスクイメージに入れるファイル名やフォルダ名は、MS-DOS のルールに従う必要があります。
+File and folder names in a disk image must follow MS-DOS rules.
 
-- 名前は 8 バイト以内、拡張子は 3 バイト以内（いわゆる「8.3 形式」）
-- 全角文字（シフト JIS で表せるもの）も使えます。全角 1 文字は 2 バイトとして数えます
-- 半角の英字は、自動で大文字になります
-- 次の文字は使えません：スペース `"` `*` `+` `,` `.` `/` `:` `;` `<` `=` `>` `?` `[` `\` `]` `|`（拡張子の区切りの `.` は 1 つだけ使えます）
+- Names are up to 8 bytes, and extensions up to 3 bytes (the so-called "8.3 format")
+- Full-width characters (those that can be written in Shift JIS) can also be used. Each full-width character counts as 2 bytes
+- Half-width letters are converted to uppercase automatically
+- These characters cannot be used: space `"` `*` `+` `,` `.` `/` `:` `;` `<` `=` `>` `?` `[` `\` `]` `|` (only one `.` can be used, to separate the extension)
 
-ルールに合わない名前のファイルは追加できず、エラーになります。
-長い名前のファイルを入れたいときは、Mac 側で名前を短く変えてから追加してください。
+Files whose names do not follow these rules cannot be added, and an error is shown.
+To add a file with a long name, shorten the name on the Mac first.
 
-## 注意事項
+## Cautions
 
-- **変更はすぐにディスクイメージへ保存されます。** 追加・削除・属性の変更などをするたびに、その場でファイルに書き込みます。「保存」の操作はなく、元に戻す（取り消す）こともできません
-- **大事なディスクイメージは、作業の前にバックアップを取ってください**
-- エミュレーターで使っている最中のディスクイメージを書き換えるのはおすすめしません。エミュレーターを終了するか、そのドライブからイメージを取り出してから作業してください。同時に書き換えると、どちらかの変更が失われたり、ディスクの中身が壊れたりするおそれがあります
-- システムファイル（`IO.SYS`、`MSDOS.SYS`、`COMMAND.COM` など）を消したり上書きしたりすると、そのディスクから MS-DOS が起動できなくなるおそれがあります
+- **Changes are saved to the disk image immediately.** Every time you add, delete, or change attributes, the file is written right away. There is no "Save" step, and changes cannot be undone
+- **Back up important disk images before working on them**
+- Changing a disk image while an emulator is using it is not recommended. Quit the emulator or eject the image from that drive first. If both change it at the same time, one side's changes may be lost or the disk contents may be corrupted
+- Deleting or overwriting system files (`IO.SYS`, `MSDOS.SYS`, `COMMAND.COM`, etc.) may make MS-DOS unable to boot from that disk
 
-## 困ったときは
+## Troubleshooting
 
-| 表示されたメッセージ | 原因と対処 |
+| Message shown | Cause and solution |
 |---|---|
-| MS-DOSのディスクではありません | MS-DOS でフォーマットされていないか、ゲーム独自の形式のディスクです。MS-DOS のディスクでなければ開けません。未フォーマットの場合は、エミュレーターの中で FORMAT してください |
-| MS-DOSの区画が見つかりません | ハードディスクに MS-DOS の区画がありません。エミュレーターの中で区画を作ってフォーマットしてください |
-| FAT32には対応していません | FAT32 のディスクは扱えません |
-| 「○○」はMS-DOSのファイル名（8文字＋拡張子3文字）にできません | 名前が長すぎるか、使えない文字が入っています。[ファイル名のルール](#ファイル名のルール) を見て名前を変えてください |
-| ディスクの空き容量が足りません | ディスクに空きがありません。いらないファイルを消すか、大きいディスクを使ってください |
-| このフォルダにはこれ以上ファイルを追加できません | ルートフォルダに入れられる数の上限に達しています。フォルダを作って、その中に入れてください |
-| セクタの大きさがそろっていないため、MS-DOSのディスクとして読めません | コピープロテクトなどのために特殊な形をした D88 です。HDI Explorer では扱えません |
+| Not an MS-DOS disk | The disk is not formatted by MS-DOS, or it uses a game-specific format. Only MS-DOS disks can be opened. If it is unformatted, run FORMAT inside the emulator |
+| No MS-DOS partition found | The hard disk has no MS-DOS partition. Create a partition and format it inside the emulator |
+| FAT32 is not supported | FAT32 disks cannot be used |
+| "..." cannot be made into an MS-DOS file name (8 characters + 3-character extension) | The name is too long or contains characters that cannot be used. See the [file name rules](#file-name-rules) and rename it |
+| Not enough free space on the disk | The disk is full. Delete files you do not need, or use a larger disk |
+| No more files can be added to this folder | The limit on the number of entries in the root folder has been reached. Create a folder and put the files in it |
+| Cannot be read as an MS-DOS disk because the sector sizes are not uniform | This is a D88 with a special layout, for example for copy protection. HDI Explorer cannot handle it |
 
-## 開発者向け情報
+## For developers
 
-### フォルダの構成
+### Folder layout
 
 ```
 HDIExplorer/
-├── README.md               この説明書
-├── LICENSE                 ライセンス（MIT）
-├── Package.swift           Swift Package の設定
-├── build.sh                .app を作るスクリプト
-├── Info.plist              アプリの情報（対応する拡張子など）
+├── README.md               This document (English)
+├── README.ja.md            This document (Japanese)
+├── LICENSE                 License (MIT)
+├── Package.swift           Swift Package settings
+├── build.sh                Script that builds the .app
+├── Info.plist              App information (supported extensions, etc.)
+├── Localization/           Tells macOS the app supports English and Japanese (names of document types in Japanese)
 ├── Icon/
-│   ├── AppIcon.icns        アプリのアイコン
-│   └── make_icon.swift     アイコンを作るスクリプト
+│   ├── AppIcon.icns        App icon
+│   └── make_icon.swift     Script that makes the icon
 └── Sources/
-    ├── HDIKit/             ディスクイメージを読み書きする部分（画面に依存しない）
-    │   ├── DiskImage.swift     イメージの読み込みと保存、区画の検出
-    │   ├── FATVolume.swift     FAT12／FAT16 のファイル操作
-    │   ├── FloppyFormat.swift  フロッピーのフォーマット
-    │   └── HDDFormat.swift     ハードディスクのフォーマット
-    ├── HDIExplorer/        アプリの画面と操作
-    │   ├── App.swift           起動とメニュー
-    │   ├── DiskDocument.swift  ディスクイメージ 1 つ分の書類
-    │   ├── ContentView.swift   ウインドウの画面
-    │   └── ExplorerModel.swift 追加・書き出し・削除などの操作
-    └── hdikit-selftest/    HDIKit の動作確認用のプログラム
+    ├── HDIKit/             Reads and writes disk images (independent of the UI)
+    │   ├── Localization.swift  Chooses English or Japanese for the text shown on screen
+    │   ├── DiskImage.swift     Loading and saving images, detecting partitions
+    │   ├── FATVolume.swift     FAT12/FAT16 file operations
+    │   ├── FloppyFormat.swift  Formatting floppies
+    │   └── HDDFormat.swift     Formatting hard disks
+    ├── HDIExplorer/        The app's UI and operations
+    │   ├── App.swift           Startup and menus
+    │   ├── DiskDocument.swift  The document for one disk image
+    │   ├── ContentView.swift   The window's UI
+    │   └── ExplorerModel.swift Operations such as add, export, and delete
+    └── hdikit-selftest/    Program for testing HDIKit
 ```
 
-### 動作確認用のプログラム
+### Test program
 
-`hdikit-selftest` で、HDIKit の読み書きを確かめられます。
-**渡したファイルは書き換えられるので、必ずコピーを渡してください。**
+`hdikit-selftest` lets you check HDIKit's reading and writing.
+**The files you pass to it are modified, so always pass copies.**
 
 ```bash
-swift run hdikit-selftest <HDIのコピー>
+swift run hdikit-selftest <copy of an HDI>
 ```
 
-フォーマットの確認は、次のように実行します。本物の MS-DOS でフォーマットしたイメージと比べて、同じ形になるかを確かめます。
+To check formatting, run it as follows. It compares the result with images formatted by the real MS-DOS to make sure they have the same layout.
 
 ```bash
-swift run hdikit-selftest --format <作業フォルダ> <本物の2HDのD88> <本物の512バイトセクタのHDI> <np2で作った空のNHD> [<MS-DOS 3.3でFORMATした256バイトセクタのHDI> <np2で作った空の256バイトセクタのHDI>]
+swift run hdikit-selftest --format <work folder> <real 2HD D88> <real HDI with 512-byte sectors> <blank NHD made with np2> [<HDI with 256-byte sectors formatted by MS-DOS 3.3> <blank HDI with 256-byte sectors made with np2>]
 ```
 
-## 更新履歴
+## Release notes
+
+### 0.3
+
+- The app now shows its text in Japanese or English, following the Mac's language setting
+- Fixed the reason not being shown when a disk image could not be opened (for example, "The disk image format is not valid (Cannot read the HDI header)")
+- Split the README into English (README.md) and Japanese (README.ja.md)
 
 ### 0.2
 
-- 最初の公開版です
+- First public release
 
-## ライセンス
+## License
 
 © 2026 JINDE
 
-HDI Explorer は [MIT License](LICENSE) で公開しています。
-個人・商用を問わず、自由に使用・改変・再配布できます。再配布するときは、著作権表示とライセンスの全文を含めてください。
+HDI Explorer is released under the [MIT License](LICENSE).
+You may use, modify, and redistribute it freely, for personal or commercial use. When redistributing, include the copyright notice and the full license text.
 
-このソフトウェアは無保証です。使用によって生じた損害（ディスクイメージの破損などを含む）について、作者は責任を負いません。大事なディスクイメージは、必ずバックアップを取ってからお使いください。
+This software comes with no warranty. The author is not responsible for any damage caused by its use (including corrupted disk images). Always back up important disk images before use.
 
-PC-9800 シリーズ（PC-9801・PC-9821 など）は、日本電気株式会社（NEC）のパソコンです。HDI Explorer は NEC とは関係のない個人のソフトウェアです。
+The PC-9800 series (PC-9801, PC-9821, etc.) are personal computers made by NEC Corporation. HDI Explorer is personal software and is not affiliated with NEC.
