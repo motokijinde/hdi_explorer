@@ -15,12 +15,13 @@ final class DiskDocument: NSDocument {
     override func read(from url: URL, ofType typeName: String) throws {
         // np2 の「新しいディスク」で作ったままのディスクなら、フォーマットするか聞く
         if let format = DiskImage.unformattedFloppy(at: url) {
-            try askFormat(url, kind: format.name, note: "")
+            try askFormat(url, kind: L(format.name, "a \(format.name) floppy disk"), note: "")
             try DiskImage.formatFloppy(at: url, as: format)
         } else if let g = DiskImage.unformattedHDD(at: url) {
             let mb = g.partitionBytes >> 20
-            try askFormat(url, kind: "\(mb)MB のハードディスク",
-                          note: mb > 64 ? "64MB を超えるため、MS-DOS 5.0 以降でないと読めません。" : "")
+            try askFormat(url, kind: L("\(mb)MB のハードディスク", "a \(mb)MB hard disk"),
+                          note: mb > 64 ? L("64MB を超えるため、MS-DOS 5.0 以降でないと読めません。",
+                                            "Because it is larger than 64MB, only MS-DOS 5.0 or later can read it. ") : "")
             try DiskImage.formatHDD(at: url)
         }
         let image = try DiskImage(url: url)
@@ -33,10 +34,12 @@ final class DiskDocument: NSDocument {
         let alert = NSAlert()
         alert.icon = NSImage(systemSymbolName: "externaldrive.badge.plus", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 48, weight: .regular))
-        alert.messageText = "「\(url.lastPathComponent)」はまだフォーマットされていません。\(kind)としてフォーマットしますか？"
-        alert.informativeText = note + "MS-DOS のデータ用ディスクになります（起動ディスクにはなりません）。起動ディスクにしたいときは、エミュレーターの中で FORMAT /S を使ってください"
-        alert.addButton(withTitle: "フォーマット")
-        alert.addButton(withTitle: "キャンセル")
+        alert.messageText = L("「\(url.lastPathComponent)」はまだフォーマットされていません。\(kind)としてフォーマットしますか？",
+                              "\"\(url.lastPathComponent)\" is not formatted yet. Format it as \(kind)?")
+        alert.informativeText = note + L("MS-DOS のデータ用ディスクになります（起動ディスクにはなりません）。起動ディスクにしたいときは、エミュレーターの中で FORMAT /S を使ってください",
+                                         "It will become an MS-DOS data disk (not a boot disk). To make a boot disk, use FORMAT /S inside the emulator.")
+        alert.addButton(withTitle: L("フォーマット", "Format"))
+        alert.addButton(withTitle: L("キャンセル", "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { throw CocoaError(.userCancelled) }
     }
 

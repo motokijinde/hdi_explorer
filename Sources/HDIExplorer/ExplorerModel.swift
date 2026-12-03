@@ -10,7 +10,10 @@ final class ExplorerModel: ObservableObject {
     @Published var selection = Set<DirEntry.ID>()
 
     var pathText: String { "A:\\" + path.map(\.name).joined(separator: "\\") }
-    var freeText: String { "空き \(volume?.freeBytes.formatted() ?? "0") バイト" }
+    var freeText: String {
+        let free = volume?.freeBytes.formatted() ?? "0"
+        return L("空き \(free) バイト", "\(free) bytes free")
+    }
     var partitions: [Partition] { volume?.image.partitions ?? [] }
     private var currentDir: DirRef { path.last?.dir ?? .root }
 
@@ -59,7 +62,7 @@ final class ExplorerModel: ObservableObject {
 
     func addPanel() {
         let panel = NSOpenPanel()
-        panel.message = "ディスクイメージに追加するファイルを選んでください"
+        panel.message = L("ディスクイメージに追加するファイルを選んでください", "Choose files to add to the disk image")
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         guard panel.runModal() == .OK else { return }
@@ -81,12 +84,15 @@ final class ExplorerModel: ObservableObject {
                 if values.isDirectory == true {
                     if let existing {
                         guard existing.isDirectory else {
-                            errors.append("「\(existing.name)」という名前のファイルが既にあるため、フォルダを追加できません")
+                            errors.append(L("「\(existing.name)」という名前のファイルが既にあるため、フォルダを追加できません",
+                                          "Cannot add the folder because a file named \"\(existing.name)\" already exists"))
                             continue
                         }
-                        guard confirm("フォルダ「\(existing.name)」は既にあります。中身を追加しますか？",
-                                      info: "同じ名前のファイルは上書きされます（読み取り専用・システムのファイルは上書きしません）",
-                                      ok: "追加", icon: "folder") else { continue }
+                        guard confirm(L("フォルダ「\(existing.name)」は既にあります。中身を追加しますか？",
+                                        "The folder \"\(existing.name)\" already exists. Add the contents to it?"),
+                                      info: L("同じ名前のファイルは上書きされます（読み取り専用・システムのファイルは上書きしません）",
+                                              "Files with the same name will be overwritten (read-only and system files will not be overwritten)"),
+                                      ok: L("追加", "Add"), icon: "folder") else { continue }
                     }
                     // フォルダの中で1つでも失敗したら、そのフォルダの追加はまるごと取り消す
                     var skipped: [String] = []
@@ -100,30 +106,37 @@ final class ExplorerModel: ObservableObject {
                         }
                         try importFolder(url, into: dir, volume: volume, path: name, skipped: &skipped)
                     }
-                    errors += skipped.map { "「\($0)」は読み取り専用またはシステムのため、上書きしませんでした" }
+                    errors += skipped.map { L("「\($0)」は読み取り専用またはシステムのため、上書きしませんでした",
+                                              "\"\($0)\" was not overwritten because it is read-only or a system file") }
                 } else if values.isRegularFile == true {
                     if let existing {
                         guard !existing.isDirectory else {
-                            errors.append("「\(existing.name)」という名前のフォルダが既にあるため、ファイルを追加できません")
+                            errors.append(L("「\(existing.name)」という名前のフォルダが既にあるため、ファイルを追加できません",
+                                          "Cannot add the file because a folder named \"\(existing.name)\" already exists"))
                             continue
                         }
                         if Self.isProtected(existing) {
-                            guard confirm("「\(existing.name)」は\(Self.protectionText(existing))です。本当に上書きしますか？",
-                                          info: Self.protectionWarning, ok: "上書き", icon: "exclamationmark.triangle") else { continue }
+                            guard confirm(L("「\(existing.name)」は\(Self.protectionText(existing))です。本当に上書きしますか？",
+                                            "\"\(existing.name)\" is a \(Self.protectionText(existing)). Do you really want to overwrite it?"),
+                                          info: Self.protectionWarning, ok: L("上書き", "Overwrite"), icon: "exclamationmark.triangle") else { continue }
                         } else {
-                            guard confirm("「\(existing.name)」は既にあります。上書きしますか？", ok: "上書き", icon: "doc.on.doc") else { continue }
+                            guard confirm(L("「\(existing.name)」は既にあります。上書きしますか？",
+                                            "\"\(existing.name)\" already exists. Overwrite it?"),
+                                          ok: L("上書き", "Overwrite"), icon: "doc.on.doc") else { continue }
                         }
                     }
                     try volume.addFile(name: name, data: Data(contentsOf: url), date: date,
                                        to: currentDir, overwrite: existing != nil,
                                        attributes: Self.storedAttributes(url) ?? 0x20)
                 } else {
-                    errors.append("「\(name)」はファイルでもフォルダでもないため追加できません")
+                    errors.append(L("「\(name)」はファイルでもフォルダでもないため追加できません",
+                                      "Cannot add \"\(name)\" because it is neither a file nor a folder"))
                     continue
                 }
                 changed = true
             } catch {
-                errors.append("「\(name)」を追加できませんでした：\(error.localizedDescription)")
+                errors.append(L("「\(name)」を追加できませんでした：\(error.localizedDescription)",
+                                  "Could not add \"\(name)\": \(error.localizedDescription)"))
             }
         }
         if changed { save() }
@@ -168,11 +181,15 @@ final class ExplorerModel: ObservableObject {
     private static func isProtected(_ e: DirEntry) -> Bool { e.isReadOnly || e.isSystem }
 
     private static func protectionText(_ e: DirEntry) -> String {
-        [e.isReadOnly ? "読み取り専用" : nil, e.isSystem ? "システムファイル" : nil]
-            .compactMap { $0 }.joined(separator: "・")
+        Lang.isJapanese
+            ? [e.isReadOnly ? "読み取り専用" : nil, e.isSystem ? "システムファイル" : nil]
+                .compactMap { $0 }.joined(separator: "・")
+            : [e.isReadOnly ? "read-only" : nil, e.isSystem ? "system" : nil]
+                .compactMap { $0 }.joined(separator: " and ") + " file"
     }
 
-    private static let protectionWarning = "IO.SYS や MSDOS.SYS などのシステムファイルを変えると、MS-DOS が起動できなくなるかもしれません"
+    private static let protectionWarning = L("IO.SYS や MSDOS.SYS などのシステムファイルを変えると、MS-DOS が起動できなくなるかもしれません",
+                                              "Changing system files such as IO.SYS or MSDOS.SYS may prevent MS-DOS from starting")
 
     /// 書き出したファイルに MS-DOS の属性を拡張属性として残しておき、追加するときに引き継ぐ
     private static let attrKey = "jp.hdiexplorer.dos-attributes"
@@ -193,7 +210,8 @@ final class ExplorerModel: ObservableObject {
         let targets = entries.filter { ids.contains($0.id) }
         guard !targets.isEmpty else { return }
         let bits: [(UInt8, String)] = [
-            (0x01, "読み取り専用（R）"), (0x02, "隠しファイル（H）"), (0x04, "システム（S）"), (0x20, "アーカイブ（A）"),
+            (0x01, L("読み取り専用（R）", "Read-only (R)")), (0x02, L("隠しファイル（H）", "Hidden (H)")),
+            (0x04, L("システム（S）", "System (S)")), (0x20, L("アーカイブ（A）", "Archive (A)")),
         ]
         let boxes = bits.map { bit, title in
             let box = NSButton(checkboxWithTitle: title, target: nil, action: nil)
@@ -216,10 +234,12 @@ final class ExplorerModel: ObservableObject {
 
         let alert = NSAlert()
         alert.icon = Self.symbol("checklist")
-        alert.messageText = targets.count == 1 ? "「\(targets[0].name)」の属性" : "\(targets.count) 個の項目の属性"
+        alert.messageText = targets.count == 1
+            ? L("「\(targets[0].name)」の属性", "Attributes of \"\(targets[0].name)\"")
+            : L("\(targets.count) 個の項目の属性", "Attributes of \(targets.count) items")
         alert.accessoryView = stack
-        alert.addButton(withTitle: "変更")
-        alert.addButton(withTitle: "キャンセル")
+        alert.addButton(withTitle: L("変更", "Change"))
+        alert.addButton(withTitle: L("キャンセル", "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
 
         for e in targets {
@@ -237,13 +257,13 @@ final class ExplorerModel: ObservableObject {
         guard let volume else { return }
         let alert = NSAlert()
         alert.icon = Self.symbol("folder.badge.plus")
-        alert.messageText = "新しいフォルダの名前"
-        alert.informativeText = "8文字以内（拡張子を付けるなら3文字以内）"
+        alert.messageText = L("新しいフォルダの名前", "Name of the new folder")
+        alert.informativeText = L("8文字以内（拡張子を付けるなら3文字以内）", "Up to 8 characters (and up to 3 for an extension)")
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
         field.stringValue = "NEWDIR"
         alert.accessoryView = field
-        alert.addButton(withTitle: "作成")
-        alert.addButton(withTitle: "キャンセル")
+        alert.addButton(withTitle: L("作成", "Create"))
+        alert.addButton(withTitle: L("キャンセル", "Cancel"))
         alert.window.initialFirstResponder = field
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
@@ -261,8 +281,8 @@ final class ExplorerModel: ObservableObject {
         let targets = entries.filter { ids.contains($0.id) }
         guard !targets.isEmpty else { return }
         let panel = NSOpenPanel()
-        panel.message = "書き出し先のフォルダを選んでください"
-        panel.prompt = "書き出す"
+        panel.message = L("書き出し先のフォルダを選んでください", "Choose a folder to export to")
+        panel.prompt = L("書き出す", "Export")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         guard panel.runModal() == .OK, let folder = panel.url else { return }
@@ -270,13 +290,15 @@ final class ExplorerModel: ObservableObject {
         for e in targets {
             let dest = folder.appendingPathComponent(e.name)
             if FileManager.default.fileExists(atPath: dest.path) {
-                errors.append("「\(e.name)」は書き出し先に既にあるため、書き出しませんでした")
+                errors.append(L("「\(e.name)」は書き出し先に既にあるため、書き出しませんでした",
+                                "\"\(e.name)\" was not exported because it already exists in the destination"))
                 continue
             }
             do {
                 try exportEntry(e, to: dest, volume: volume)
             } catch {
-                errors.append("「\(e.name)」を書き出せませんでした：\(error.localizedDescription)")
+                errors.append(L("「\(e.name)」を書き出せませんでした：\(error.localizedDescription)",
+                                "Could not export \"\(e.name)\": \(error.localizedDescription)"))
             }
         }
         if !errors.isEmpty { showMessage(errors.joined(separator: "\n")) }
@@ -321,14 +343,17 @@ final class ExplorerModel: ObservableObject {
         guard let volume else { return }
         let targets = entries.filter { ids.contains($0.id) }
         guard !targets.isEmpty else { return }
-        let names = targets.map { $0.isDirectory ? "\($0.name)（フォルダの中身も含む）" : $0.name }
+        let names = targets.map { $0.isDirectory ? L("\($0.name)（フォルダの中身も含む）", "\($0.name) (including its contents)") : $0.name }
         let protected = targets.flatMap { protectedPaths($0, volume: volume, prefix: "") }
         if protected.isEmpty {
-            guard confirm("\(targets.count) 個の項目を削除しますか？", info: names.joined(separator: "\n"), ok: "削除", icon: "trash") else { return }
+            let question = L("\(targets.count) 個の項目を削除しますか？",
+                             targets.count == 1 ? "Delete 1 item?" : "Delete \(targets.count) items?")
+            guard confirm(question, info: names.joined(separator: "\n"), ok: L("削除", "Delete"), icon: "trash") else { return }
         } else {
-            let list = protected.prefix(10).joined(separator: "\n") + (protected.count > 10 ? "\nほか \(protected.count - 10) 個" : "")
-            guard confirm("読み取り専用またはシステムの項目が含まれています。本当に削除しますか？",
-                          info: list + "\n\n" + Self.protectionWarning, ok: "削除", icon: "exclamationmark.triangle") else { return }
+            let list = protected.prefix(10).joined(separator: "\n") + (protected.count > 10 ? L("\nほか \(protected.count - 10) 個", "\nand \(protected.count - 10) more") : "")
+            guard confirm(L("読み取り専用またはシステムの項目が含まれています。本当に削除しますか？",
+                            "The selection includes read-only or system items. Do you really want to delete them?"),
+                          info: list + "\n\n" + Self.protectionWarning, ok: L("削除", "Delete"), icon: "exclamationmark.triangle") else { return }
         }
         do {
             for e in targets { try volume.delete(e) }
@@ -373,7 +398,7 @@ final class ExplorerModel: ObservableObject {
         alert.messageText = message
         alert.informativeText = info
         alert.addButton(withTitle: ok)
-        alert.addButton(withTitle: "キャンセル")
+        alert.addButton(withTitle: L("キャンセル", "Cancel"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 

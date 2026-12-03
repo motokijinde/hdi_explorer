@@ -52,7 +52,7 @@ public final class FATVolume {
         self.partition = partition
         let b = image.bytes
         let o = partition.offset
-        guard o + 64 <= b.count else { throw HDIError.invalidFormat("区画がファイルの外にあります") }
+        guard o + 64 <= b.count else { throw HDIError.invalidFormat(L("区画がファイルの外にあります", "The partition is outside the file")) }
         bytesPerSector = b.u16(o + 11)
         sectorsPerCluster = Int(b[o + 13])
         let reserved = b.u16(o + 14)
@@ -63,19 +63,19 @@ public final class FATVolume {
         guard [256, 512, 1024, 2048, 4096].contains(bytesPerSector),
               sectorsPerCluster > 0, sectorsPerCluster.nonzeroBitCount == 1,
               reserved > 0, numFATs > 0, rootEntries > 0, sectorsPerFAT > 0
-        else { throw HDIError.invalidFormat("FATの情報を読み取れません") }
+        else { throw HDIError.invalidFormat(L("FATの情報を読み取れません", "Cannot read the FAT information")) }
 
         let rootSectors = (rootEntries * 32 + bytesPerSector - 1) / bytesPerSector
         fatOffset = o + reserved * bytesPerSector
         rootOffset = fatOffset + numFATs * sectorsPerFAT * bytesPerSector
         dataOffset = rootOffset + rootSectors * bytesPerSector
         let dataSectors = total - (reserved + numFATs * sectorsPerFAT + rootSectors)
-        guard dataSectors > 0 else { throw HDIError.invalidFormat("FATの情報を読み取れません") }
+        guard dataSectors > 0 else { throw HDIError.invalidFormat(L("FATの情報を読み取れません", "Cannot read the FAT information")) }
         clusterCount = dataSectors / sectorsPerCluster
-        guard clusterCount < 65525 else { throw HDIError.invalidFormat("FAT32には対応していません") }
+        guard clusterCount < 65525 else { throw HDIError.invalidFormat(L("FAT32には対応していません", "FAT32 is not supported")) }
         isFAT12 = clusterCount < 4085
         guard dataOffset <= b.count else {
-            throw HDIError.invalidFormat("区画がファイルの外にはみ出しています")
+            throw HDIError.invalidFormat(L("区画がファイルの外にはみ出しています", "The partition extends past the end of the file"))
         }
         // 区画がファイルの終わりを越えている場合は、ファイルに収まるクラスタだけを使う
         usableClusters = min(clusterCount, (b.count - dataOffset) / (bytesPerSector * sectorsPerCluster))
@@ -212,7 +212,7 @@ public final class FATVolume {
             let o = clusterOffset(c)
             data.append(contentsOf: image.bytes[o..<o + min(clusterBytes, entry.size - data.count)])
         }
-        guard data.count == entry.size else { throw HDIError.invalidFormat("「\(entry.name)」のデータが壊れています") }
+        guard data.count == entry.size else { throw HDIError.invalidFormat(L("「\(entry.name)」のデータが壊れています", "The data of \"\(entry.name)\" is corrupted")) }
         return data
     }
 

@@ -1,4 +1,5 @@
 import AppKit
+import HDIKit
 
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -29,39 +30,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
 
         let app = NSMenu()
-        app.addItem(withTitle: "HDI Explorer について", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: L("HDI Explorer について", "About HDI Explorer"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "HDI Explorer を隠す", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = app.addItem(withTitle: "ほかを隠す", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: L("HDI Explorer を隠す", "Hide HDI Explorer"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let hideOthers = app.addItem(withTitle: L("ほかを隠す", "Hide Others"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
-        app.addItem(withTitle: "すべてを表示", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        app.addItem(withTitle: L("すべてを表示", "Show All"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "HDI Explorer を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: L("HDI Explorer を終了", "Quit HDI Explorer"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         add(app, title: "HDI Explorer", to: main)
 
-        let file = NSMenu(title: "ファイル")
-        file.addItem(withTitle: "開く…", action: #selector(NSDocumentController.openDocument(_:)), keyEquivalent: "o")
+        let file = NSMenu(title: L("ファイル", "File"))
+        file.addItem(withTitle: L("開く…", "Open…"), action: #selector(NSDocumentController.openDocument(_:)), keyEquivalent: "o")
         // 「メニューを消去」を含むサブメニューに、最近使った項目が自動で並ぶ
-        let recent = NSMenu(title: "最近使った項目を開く")
-        recent.addItem(withTitle: "メニューを消去", action: #selector(NSDocumentController.clearRecentDocuments(_:)), keyEquivalent: "")
-        file.setSubmenu(recent, for: file.addItem(withTitle: "最近使った項目を開く", action: nil, keyEquivalent: ""))
+        let recent = NSMenu(title: L("最近使った項目を開く", "Open Recent"))
+        recent.addItem(withTitle: L("メニューを消去", "Clear Menu"), action: #selector(NSDocumentController.clearRecentDocuments(_:)), keyEquivalent: "")
+        file.setSubmenu(recent, for: file.addItem(withTitle: L("最近使った項目を開く", "Open Recent"), action: nil, keyEquivalent: ""))
         file.addItem(.separator())
-        file.addItem(withTitle: "閉じる", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        add(file, title: "ファイル", to: main)
+        file.addItem(withTitle: L("閉じる", "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        add(file, title: L("ファイル", "File"), to: main)
 
-        let edit = NSMenu(title: "編集")
-        edit.addItem(withTitle: "カット", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "コピー", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "ペースト", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "すべてを選択", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        add(edit, title: "編集", to: main)
+        let edit = NSMenu(title: L("編集", "Edit"))
+        edit.addItem(withTitle: L("カット", "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("コピー", "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("ペースト", "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("すべてを選択", "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        add(edit, title: L("編集", "Edit"), to: main)
 
-        let window = NSMenu(title: "ウインドウ")
-        window.addItem(withTitle: "しまう", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        window.addItem(withTitle: "拡大／縮小", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        let window = NSMenu(title: L("ウインドウ", "Window"))
+        window.addItem(withTitle: L("しまう", "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        window.addItem(withTitle: L("拡大／縮小", "Zoom"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         window.addItem(.separator())
-        window.addItem(withTitle: "すべてを手前に移動", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
-        add(window, title: "ウインドウ", to: main)
+        window.addItem(withTitle: L("すべてを手前に移動", "Bring All to Front"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
+        add(window, title: L("ウインドウ", "Window"), to: main)
         NSApplication.shared.windowsMenu = window
 
         return main

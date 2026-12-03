@@ -16,6 +16,8 @@ mv -f "$APP/Contents/MacOS/HDIExplorer.new" "$APP/Contents/MacOS/HDIExplorer"
 cp Info.plist "$APP/Contents/Info.plist"
 mkdir -p "$APP/Contents/Resources"
 cp Icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# 日本語と英語に対応していることを macOS に知らせる（Mac の言語に合わせて画面の言葉が切り替わる）
+cp -R Localization/en.lproj Localization/ja.lproj "$APP/Contents/Resources/"
 # Finder が付ける情報が残っていると署名できないので消す
 xattr -cr "$APP"
 codesign --force -s - "$APP"
