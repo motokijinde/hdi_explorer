@@ -1,0 +1,7 @@
+/* Finder などに出る書類の種類の名前（左が Info.plist の英語、右が日本語） */
+"PC-98 Disk Image" = "PC-98 ディスクイメージ";
+"PC-98 HDI Disk Image" = "PC-98 HDI ディスクイメージ";
+"PC-98 NHD Disk Image" = "PC-98 NHD ディスクイメージ";
+"D88 Floppy Disk Image" = "D88 フロッピーディスクイメージ";
+"HDM Floppy Disk Image" = "HDM フロッピーディスクイメージ";
+"FDI Floppy Disk Image" = "FDI フロッピーディスクイメージ";

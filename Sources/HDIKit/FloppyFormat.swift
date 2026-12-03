@@ -6,8 +6,8 @@ public enum FloppyFormat: CaseIterable {
 
     public var name: String {
         switch self {
-        case .fd2DD: return "2DD（640KB）"
-        case .fd2HD: return "2HD（1.25MB）"
+        case .fd2DD: return L("2DD（640KB）", "2DD (640KB)")
+        case .fd2HD: return L("2HD（1.25MB）", "2HD (1.25MB)")
         case .fd144: return "1.44MB"
         }
     }
@@ -43,7 +43,7 @@ extension DiskImage {
     /// ヘッダーの名前と書き込み禁止の印はそのまま残す
     public static func formatFloppy(at url: URL, as format: FloppyFormat) throws {
         let old = [UInt8](try Data(contentsOf: url))
-        guard old.count >= 0x2B0 else { throw HDIError.invalidFormat("D88ヘッダーを読み取れません") }
+        guard old.count >= 0x2B0 else { throw HDIError.invalidFormat(L("D88ヘッダーを読み取れません", "Cannot read the D88 header")) }
         let ss = format.sectorSize, spt = format.sectorsPerTrack
         let trackBytes = spt * (16 + ss)
         let tracks = format.cylinders * 2

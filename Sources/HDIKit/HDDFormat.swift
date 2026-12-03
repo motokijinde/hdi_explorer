@@ -114,7 +114,7 @@ extension DiskImage {
         var f = [UInt8](try Data(contentsOf: url))
         guard let g = HDDGeometry(file: f), [256, 512].contains(g.sectorSize),
               let layout = HDDLayout(partitionBytes: g.partitionBytes, physicalSectorSize: g.sectorSize)
-        else { throw HDIError.invalidFormat("フォーマットできない形のディスクです") }
+        else { throw HDIError.invalidFormat(L("フォーマットできない形のディスクです", "This disk cannot be formatted because of its layout")) }
         let lastCyl = g.cylinders - 1
         let ss = g.sectorSize
 
