@@ -19,6 +19,10 @@ public enum HDIError: LocalizedError {
         case .directoryFull: return L("このフォルダにはこれ以上ファイルを追加できません", "No more files can be added to this folder")
         }
     }
+
+    /// ディスクイメージを開けなかったとき、macOS は「開けませんでした」の下にこの文を理由として出す
+    /// （これがないと理由が表示されない）
+    public var failureReason: String? { errorDescription }
 }
 
 extension Array where Element == UInt8 {
