@@ -17,7 +17,7 @@ You can add, extract, and delete files without starting an emulator (such as Nek
 
 | Item | Details |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | License | [MIT License](LICENSE) |
 | Supported OS | macOS 14 (Sonoma) or later |
 | Supported CPU | Apple Silicon (M1 or later), Intel |
@@ -78,22 +78,10 @@ It can read and write disks formatted by MS-DOS with FAT12/FAT16.
 
 ### First launch
 
-The released app is not notarized by Apple, so macOS shows a warning that it cannot be opened the first time.
-Follow these steps once to allow it.
+The released app is notarized by Apple, so you can open it with a double-click.
+The first time you open it, macOS may ask whether to open an app downloaded from the internet; click "Open".
 
-**macOS 15 (Sequoia) or later**
-
-1. Double-click `HDIExplorer.app`, and when the warning appears, click "Done" to close it
-2. Open "System Settings" → "Privacy & Security"
-3. Near the bottom, next to ""HDIExplorer.app" was blocked to protect your Mac", click "Open Anyway"
-4. In the confirmation that appears, click "Open Anyway" again and enter your Mac password
-
-**macOS 14 (Sonoma)**
-
-1. In the Finder, right-click `HDIExplorer.app` (or click it while holding the Control key) and choose "Open"
-2. In the confirmation that appears, click "Open"
-
-After that, you can launch it with a normal double-click.
+Apps from 0.3 and earlier aren't notarized, so macOS will say they can't be opened. Please use the latest version.
 
 ## Building from source
 
@@ -119,7 +107,7 @@ You can run it as is, but copying it to the `Applications` folder is handy.
 When making a zip for distribution, use `ditto` so the Finder information is kept.
 
 ```bash
-ditto -c -k --keepParent build/HDIExplorer.app build/HDIExplorer-0.3.zip
+ditto -c -k --keepParent build/HDIExplorer.app build/HDIExplorer-0.4.zip
 ```
 
 You can rebuild while the app is running. The new version is used after you restart the app.
@@ -336,6 +324,10 @@ swift run hdikit-selftest --format <work folder> <real 2HD D88> <real HDI with 5
 ```
 
 ## Release notes
+
+### 0.4
+
+- The released app is now notarized by Apple, so macOS no longer says it can't be opened the first time. The app works the same as 0.3
 
 ### 0.3
 
