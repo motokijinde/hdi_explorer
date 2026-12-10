@@ -276,6 +276,34 @@ final class ExplorerModel: ObservableObject {
         reload()
     }
 
+    func rename(_ ids: Set<DirEntry.ID>) {
+        guard let volume, ids.count == 1, let e = entries.first(where: { ids.contains($0.id) }) else { return }
+        if Self.isProtected(e) {
+            guard confirm(L("「\(e.name)」は\(Self.protectionText(e))です。本当に名前を変えますか？",
+                            "\"\(e.name)\" is a \(Self.protectionText(e)). Do you really want to rename it?"),
+                          info: Self.protectionWarning, ok: L("名前を変更", "Rename"), icon: "exclamationmark.triangle") else { return }
+        }
+        let alert = NSAlert()
+        alert.icon = Self.symbol("pencil")
+        alert.messageText = L("「\(e.name)」の新しい名前", "New name for \"\(e.name)\"")
+        alert.informativeText = L("8文字以内（拡張子を付けるなら3文字以内）", "Up to 8 characters (and up to 3 for an extension)")
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        field.stringValue = e.name
+        alert.accessoryView = field
+        alert.addButton(withTitle: L("変更", "Rename"))
+        alert.addButton(withTitle: L("キャンセル", "Cancel"))
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try volume.rename(e, to: field.stringValue.trimmingCharacters(in: .whitespaces), in: currentDir)
+            save()
+        } catch {
+            showError(error)
+        }
+        reload()
+        selection = [e.id]
+    }
+
     func export(_ ids: Set<DirEntry.ID>) {
         guard let volume else { return }
         let targets = entries.filter { ids.contains($0.id) }

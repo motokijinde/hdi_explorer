@@ -67,6 +67,8 @@ struct ContentView: View {
                 Button(L("追加…", "Add…")) { model.addPanel() }
             } else {
                 Button(L("書き出す…", "Export…")) { model.export(ids) }
+                Button(L("名前を変更…", "Rename…")) { model.rename(ids) }
+                    .disabled(ids.count != 1)
                 Button(L("属性…", "Attributes…")) { model.editAttributes(ids) }
                 Button(L("削除…", "Delete…")) { model.delete(ids) }
             }

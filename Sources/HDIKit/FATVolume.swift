@@ -301,6 +301,16 @@ public final class FATVolume {
         image.bytes[s] = (image.bytes[s] & ~changeableAttributes) | (attr & changeableAttributes)
     }
 
+    /// 名前を変える（MS-DOS の REN と同じく、日付・属性・中身はそのまま）
+    public func rename(_ entry: DirEntry, to name: String, in dir: DirRef) throws {
+        let raw = try Self.encodeName(name)
+        guard raw != entry.rawName else { return }
+        guard !list(dir).contains(where: { $0.rawName == raw }) else { throw HDIError.alreadyExists(Self.decodeName(raw)) }
+        var stored = raw
+        if stored[0] == 0xE5 { stored[0] = 0x05 }
+        image.bytes.replaceSubrange(entry.id..<entry.id + 11, with: stored)
+    }
+
     /// ファイルを削除する。フォルダなら中身ごと削除する
     public func delete(_ entry: DirEntry) throws {
         try transaction {

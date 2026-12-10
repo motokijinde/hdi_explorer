@@ -17,7 +17,7 @@ You can add, extract, and delete files without starting an emulator (such as Nek
 
 | Item | Details |
 |---|---|
-| Version | 0.4 |
+| Version | 0.5 |
 | License | [MIT License](LICENSE) |
 | Supported OS | macOS 14 (Sonoma) or later |
 | Supported CPU | Apple Silicon (M1 or later), Intel |
@@ -37,6 +37,7 @@ You can add, extract, and delete files without starting an emulator (such as Nek
   - [Extracting (exporting) files](#extracting-exporting-files)
   - [Copying between disk images](#copying-between-disk-images)
   - [Creating a new folder](#creating-a-new-folder)
+  - [Renaming](#renaming)
   - [Deleting](#deleting)
   - [Changing attributes](#changing-attributes)
   - [Formatting an unformatted disk](#formatting-an-unformatted-disk)
@@ -107,7 +108,7 @@ You can run it as is, but copying it to the `Applications` folder is handy.
 When making a zip for distribution, use `ditto` so the Finder information is kept.
 
 ```bash
-ditto -c -k --keepParent build/HDIExplorer.app build/HDIExplorer-0.4.zip
+ditto -c -k --keepParent build/HDIExplorer.app build/HDIExplorer-0.5.zip
 ```
 
 You can rebuild while the app is running. The new version is used after you restart the app.
@@ -208,6 +209,15 @@ This is handy, for example, for moving game files from a floppy to a hard disk.
 
 Enter a name and click "Create" to create it inside the current folder.
 The name must follow the [file name rules](#file-name-rules).
+
+### Renaming
+
+Select one file or folder, right-click, and choose "Rename…".
+A field with the current name appears. Edit it and click "Rename".
+
+- Like the MS-DOS `REN` command, only the name changes. The modification date, attributes, and contents stay the same
+- The name must follow the [file name rules](#file-name-rules). You cannot rename an item to the name of a file or folder that already exists
+- If you try to rename a read-only or system file, a warning is shown. Renaming `IO.SYS`, `MSDOS.SYS`, etc. may make MS-DOS unable to boot
 
 ### Deleting
 
@@ -324,6 +334,11 @@ swift run hdikit-selftest --format <work folder> <real 2HD D88> <real HDI with 5
 ```
 
 ## Release notes
+
+### 0.5
+
+- You can now rename files and folders (right-click and choose "Rename…")
+- Changed the app identifier (bundle ID) to `io.github.motokijinde.hdiexplorer`. Display settings from earlier versions, such as the window position, are not carried over
 
 ### 0.4
 

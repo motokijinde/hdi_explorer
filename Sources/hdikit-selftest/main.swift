@@ -195,6 +195,34 @@ do {
     try v.addFile(name: "TEST.TXT", data: large, date: Date(), to: .root, overwrite: true)
     check(try v.list(.root).first { $0.name == "TEST.TXT" }.map { try v.readFile($0) } == large, "上書き")
 
+    // 名前の変更
+    let beforeRename = v.entry(named: "TEST.TXT", in: .root)!
+    try v.rename(beforeRename, to: "renamed.txt", in: .root)
+    let renamed = v.entry(named: "RENAMED.TXT", in: .root)
+    check(v.entry(named: "TEST.TXT", in: .root) == nil
+          && renamed.map { $0.id == beforeRename.id && $0.date == beforeRename.date
+                           && $0.attributes == beforeRename.attributes && $0.size == beforeRename.size } == true,
+          "名前を変更（日付・属性・大きさはそのまま）")
+    check(try renamed.map { try v.readFile($0) } == large, "名前を変えても中身はそのまま")
+    try v.rename(renamed!, to: "Renamed.Txt", in: .root)
+    check(v.entry(named: "RENAMED.TXT", in: .root)?.id == beforeRename.id, "大文字・小文字だけ違う名前は変更なし")
+    do {
+        try v.rename(renamed!, to: "empty", in: .root)
+        check(false, "同じ名前への変更を拒否")
+    } catch HDIError.alreadyExists { check(true, "同じ名前への変更を拒否") }
+    do {
+        try v.rename(renamed!, to: "a b.txt", in: .root)
+        check(false, "不正な名前への変更を拒否")
+    } catch HDIError.invalidName { check(true, "不正な名前への変更を拒否") }
+    // Shift_JIS で先頭が 0xE5 になる名前は、削除の印と区別するため 0x05 で書く
+    try v.rename(renamed!, to: "乕.txt", in: .root)
+    check(v.image.bytes[beforeRename.id] == 0x05 && v.entry(named: "乕.TXT", in: .root)?.id == beforeRename.id,
+          "先頭が0xE5の名前に変更")
+    try v.rename(v.entry(named: "乕.TXT", in: .root)!, to: "TEST.TXT", in: .root)
+    try v.image.save()
+    v = try openVolume()
+    check(try v.entry(named: "TEST.TXT", in: .root).map { try v.readFile($0) } == large, "名前を戻して保存し、読み戻し")
+
     for bad in ["toolongname.txt", "a.text", "a b.txt", "a+b"] {
         do {
             try v.addFile(name: bad, data: small, date: Date(), to: .root)
@@ -259,7 +287,10 @@ do {
     let no = v.clusterOffset(newCluster)
     check(b.u16(no + 58) == 0, "ルート直下のフォルダの「..」は0")
     check(v.fatCopiesConsistent, "フォルダ操作後もFATの複製が一致")
-    try v.delete(v.entry(named: "NEWDIR", in: .root)!)
+    try v.rename(v.entry(named: "NEWDIR", in: .root)!, to: "RENDIR", in: .root)
+    check(v.entry(named: "RENDIR", in: .root).map { $0.isDirectory && $0.firstCluster == newCluster } == true
+          && v.list(.cluster(newCluster)).map(\.name) == ["サブ"], "フォルダの名前を変えても中身はそのまま")
+    try v.delete(v.entry(named: "RENDIR", in: .root)!)
 
     // 属性
     print("ボリュームラベル:", v.volumeLabel ?? "（なし）")
